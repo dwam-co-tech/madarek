@@ -288,3 +288,14 @@
     color: #6b7280;
     font-size: 0.8rem;
 }
+.editorContent md-footnote[data-md-note] { vertical-align: super; font-size: .8em; color: #805520; font-weight: bold; }
+.notes { padding: 1rem; background: #faf8f3; border-top: 1px solid #e6decd; color: #462f18; }
+.notes > div { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-block: .5rem; }
+.notes strong { margin-inline-end: auto; }
+.notes button, .notes label { position: relative; background: white; border: 1px solid #ccbaa2; border-radius: .55rem; padding: .45rem .7rem; cursor: pointer; font-size: .87rem; }
+.notes label:focus-within, .notes button:hover { border-color: #805520; background: #f6ebd8; }
+.notes input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.notes textarea { background: white; flex: 1; min-width: 8rem; resize: vertical; padding: .6rem; line-height: 1.75; border: 1px solid #ccbaa2; border-radius: .55rem; }
+.notes p { font-size: .9rem; line-height: 1.8; }
+.notes [role=alert], .notes button[aria-label] { color: #982d24; }
+.notes [data-empty-note] { border-color: #b84a31; }

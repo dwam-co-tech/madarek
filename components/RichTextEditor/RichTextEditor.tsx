@@ -15,6 +15,8 @@ import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import CharacterCount from '@tiptap/extension-character-count';
 import Image from '@tiptap/extension-image';
+import { Footnote, extractNotes } from './footnotes';
+import { FootnotePanel } from './FootnotePanel';
 import styles from './RichTextEditor.module.css';
 
 // قائمة الخطوط المتاحة
@@ -57,8 +59,11 @@ function RichTextEditorImpl({ content, onChange, placeholder = 'اكتب محت�
     const [showHighlightPicker, setShowHighlightPicker] = useState(false);
     const [showFontPicker, setShowFontPicker] = useState(false);
 
+    const [message, setMessage] = useState('');
     const editor = useEditor({
+        shouldRerenderOnTransaction: true,
         extensions: [
+            Footnote,
             StarterKit.configure({
                 heading: {
                     levels: [1, 2, 3],
@@ -89,6 +94,33 @@ function RichTextEditorImpl({ content, onChange, placeholder = 'اكتب محت�
         ],
         content,
         editorProps: {
+            handlePaste(view, event) {
+                const html = event.clipboardData?.getData('text/html');
+                if (!html) {
+                    setMessage('تم اللصق كنص عادي. لاستعادة هوامش Word، استورد الملف الأصلي.');
+                    return false;
+                }
+                if (!view.state.doc.textContent.trim() || view.state.selection.from <= 1 && view.state.selection.to >= view.state.doc.content.size - 1) return false;
+                const parsed = extractNotes(html);
+                if (!parsed.count) return false;
+                const incoming = new DOMParser().parseFromString(parsed.html, 'text/html').body.textContent?.replace(/\s/g, '');
+                if (incoming && view.state.doc.textContent.replace(/\s/g, '').includes(incoming.replace(/\[\d+\]/g, ''))) {
+                    return !window.confirm('يبدو أن النص موجود بالفعل. هل تريد لصقه مرة أخرى؟');
+                }
+                return false;
+            },
+            transformPastedHTML(html) {
+                const parsed = extractNotes(html);
+                if (!parsed.count) {
+                    // Text copied from this editor already carries its notes.
+                    if (html.includes('data-md-note')) return html;
+                    setMessage('لم تصل حواشٍ مرتبطة مع النص. إذا كان المقال يحتوي على هوامش، استورد ملف Word.');
+                    return html;
+                }
+                setMessage('تم استخراج ' + (parsed.count - parsed.missing) + ' من ' + parsed.count + ' هامش.'
+                    + (parsed.missing ? ' الناقص لم يصل نصه مع اللصق: استورد ملف Word الأصلي أو اكتبه بالأسفل.' : ''));
+                return parsed.html;
+            },
             attributes: {
                 class: styles.editorContent,
                 dir: 'rtl',
@@ -474,6 +506,7 @@ function RichTextEditorImpl({ content, onChange, placeholder = 'اكتب محت�
 
             {/* منطقة الكتابة */}
             <EditorContent editor={editor} />
+            <FootnotePanel editor={editor} message={message} notify={setMessage} />
 
             {/* عداد الكلمات */}
             <div className={styles.footer}>

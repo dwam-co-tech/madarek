@@ -41,3 +41,20 @@ it('paginates every article in an issue section without hiding later articles', 
   expect(screen.getAllByText('مقال 11')).toHaveLength(2);
   expect(screen.getByRole('button', { name: 'الصفحة التالية في مقالات' })).toBeDisabled();
 });
+
+it('offers article creation in both new sections before they contain any articles', async () => {
+  const sections = [
+    { id: 11, issue_id: 1, title: 'تزكية القلوب والنفوس', slug: 'tazkiyah', key: 'arc-tazkiyah', sort_order: 11 },
+    { id: 12, issue_id: 1, title: 'زاوية واحة الشعر', slug: 'poetry', key: 'arc-poetry', sort_order: 12 },
+  ];
+  (getAdminIssue as jest.Mock).mockResolvedValue({ id: 1, title: 'عدد تجريبي', articles: [], sections });
+  (getAdminSectionArticles as jest.Mock).mockResolvedValue([]);
+
+  render(<ArticlesAdminPage />);
+
+  for (const section of sections) {
+    expect(await screen.findByRole('heading', { name: section.title })).toBeInTheDocument();
+  }
+  expect(screen.getAllByRole('link', { name: 'إضافة مقال' }).map(link => link.getAttribute('href')))
+    .toEqual(sections.map(section => `/md-dash/articles/manage?issue_id=1&issue_section_id=${section.id}`));
+});

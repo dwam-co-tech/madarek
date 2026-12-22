@@ -288,6 +288,11 @@ function ManageArticlePageInner() {
 
   const validate = (): boolean => {
     const errors: Record<string, string> = {};
+    if (form.content.includes('data-md-note') && Array.from(
+      new DOMParser().parseFromString(form.content, 'text/html').querySelectorAll('md-footnote[data-md-note]')
+    ).some(note => !note.getAttribute('data-md-note')?.trim())) {
+      errors.content = 'استكمل الهوامش الفارغة أو احذف إشاراتها قبل الحفظ.';
+    }
     if (!form.title.trim()) errors.title = 'عنوان المقال مطلوب.';
     if (!form.slug.trim()) errors.slug = 'الرابط الفرعي مطلوب.';
     if (slugState === 'unavailable') errors.slug = 'الرابط الفرعي مكرر وغير مقبول.';
