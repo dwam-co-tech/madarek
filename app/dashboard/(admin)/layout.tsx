@@ -16,6 +16,7 @@ import {
   Mail,
   Bell,
   FolderOpen,
+  Images,
   UserRoundPen,
   MessageSquare,
 } from 'lucide-react';
@@ -162,10 +163,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const menuItems = [
     { name: 'الرئيسية', icon: LayoutDashboard, path: '/md-dash' },
     { name: 'إدارة الأعداد', icon: FileText, path: '/md-dash/issues' },
-    { name: 'إدارة المقالات', icon: FileText, path: '/md-dash/articles' },
     { name: 'إدارة المؤلفين', icon: UserRoundPen, path: '/md-dash/authors' },
     { name: 'إدارة التعليقات', icon: MessageSquare, path: '/md-dash/comments' },
-    { name: 'إدارة الملفات', icon: FolderOpen, path: '/md-dash/files' },
+    { name: 'إدارة الملفات', icon: FolderOpen, path: '/md-dash/special-files' },
+    { name: 'مكتبة الوسائط', icon: Images, path: '/md-dash/files' },
     { name: 'إدارة المشرفين', icon: Users, path: '/md-dash/admins' },
     { name: 'إدارة النشرة البريدية', icon: Mail, path: '/md-dash/newsletter' },
     { name: 'إدارة الإشعارات', icon: Bell, path: '/md-dash/notifications' },
@@ -173,6 +174,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { name: 'إعدادات الحساب', icon: Settings, path: '/md-dash/account-settings' },
   ];
   const visibleMenuItems = isAuthor ? menuItems.filter((it) => allowedAuthorPaths.has(it.path)) : menuItems;
+
+  // Articles are reached through their issue and have no sidebar entry.
+  const activePath = pathname.startsWith('/md-dash/articles') ? '/md-dash/issues' : pathname;
 
   if (!isAuthenticated) return null;
 
@@ -204,7 +208,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Link
               key={item.path}
               href={item.path}
-              className={`${styles.navLink} ${(pathname === item.path || pathname.startsWith(`${item.path}/`)) ? styles.activeNavLink : ''}`}
+              className={`${styles.navLink} ${(activePath === item.path || (item.path !== '/md-dash' && activePath.startsWith(`${item.path}/`))) ? styles.activeNavLink : ''}`}
             >
               <item.icon size={20} />
               <span>{item.name}</span>

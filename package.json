@@ -37,6 +37,7 @@
     "lucide-react": "^0.562.0",
     "mammoth": "^1.13.1",
     "next": "^16.1.6",
+    "pdfjs-dist": "^6.3.289",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-dropzone": "^15.0.0",

@@ -193,8 +193,8 @@ export default function FilesPage() {
     return (
         <div className={styles.container}>
             <div className={styles.header}>
-                <h1 className={styles.title}>إدارة الملفات</h1>
-                <p className={styles.subtitle}>رفع وإدارة ملفات المجلة</p>
+                <h1 className={styles.title}>مكتبة الوسائط</h1>
+                <p className={styles.subtitle}>رفع الصور والفيديو والصوت والمستندات والحصول على روابطها</p>
             </div>
 
             <div className={styles.tabs}>

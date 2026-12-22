@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Eye, FileText, BookOpen } from 'lucide-react';
+import { Eye, FileText, BookOpen, FolderOpen } from 'lucide-react';
 import { Users, Database } from 'lucide-react';
 import styles from './dashboard-home.module.css';
 import { getHomeStats } from '@/app/lib/home.service';
@@ -72,9 +72,9 @@ export default function DashboardHome() {
           <FileText size={18} />
           <span>إدارة الأعداد</span>
         </Link>
-        <Link href="/md-dash/articles" className={styles.actionBtn} aria-label="إدارة المقالات">
-          <FileText size={18} />
-          <span>إدارة المقالات</span>
+        <Link href="/md-dash/special-files" className={styles.actionBtn} aria-label="إدارة الملفات">
+          <FolderOpen size={18} />
+          <span>إدارة الملفات</span>
         </Link>
         <Link href="/md-dash/admins" className={styles.actionBtn} aria-label="إدارة المشرفين">
           <Users size={18} />
