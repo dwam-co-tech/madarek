@@ -30,6 +30,7 @@ export type ArticleDetailResponse = {
 };
 
 import type { ReferenceItem } from './issues.model';
+import type { ArticleAuthorInput, ArticleTopicInput } from './authors.model';
 
 export type UpdateArticlePayload = {
   content?: string;
@@ -38,6 +39,8 @@ export type UpdateArticlePayload = {
   open_title?: string;
   keywords?: string;
   author_name?: string;
+  authors?: ArticleAuthorInput[];
+  topics?: ArticleTopicInput[];
   gregorian_date?: string;
   hijri_date?: string;
   references?: ReferenceItem[];
@@ -63,6 +66,8 @@ export type CreateArticlePayload = {
   open_title?: string;
   keywords?: string;
   author_name?: string;
+  authors?: ArticleAuthorInput[];
+  topics?: ArticleTopicInput[];
   gregorian_date?: string;
   hijri_date?: string;
   references?: ReferenceItem[];

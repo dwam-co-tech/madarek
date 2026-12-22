@@ -24,7 +24,7 @@ const emptyForm: CreateTopicPayload = {
   category: 'country',
   article_ids: [],
 };
-const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const slugPattern = /^[a-z0-9\u0600-\u06FF]+(?:-[a-z0-9\u0600-\u06FF]+)*$/;
 
 function messageFor(error: unknown): string {
   return error instanceof TopicRequestError
@@ -146,7 +146,7 @@ export default function TopicsPage() {
       errors.name = ['يرجى إدخال اسم لا يتجاوز 255 حرفاً.'];
     }
     if (!slugPattern.test(payload.slug) || payload.slug.length > 255) {
-      errors.slug = ['استخدم أحرفاً إنجليزية صغيرة وأرقاماً وشرطات فقط في الرابط.'];
+      errors.slug = ['استخدم أحرفاً عربية أو إنجليزية صغيرة وأرقاماً وشرطات فقط في الرابط.'];
     }
     if (!TOPIC_CATEGORIES.includes(payload.category)) {
       errors.category = ['التصنيف غير صالح.'];

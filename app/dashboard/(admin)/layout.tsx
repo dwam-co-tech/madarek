@@ -16,7 +16,7 @@ import {
   Mail,
   Bell,
   FolderOpen,
-  ListTree,
+  UserRoundPen,
   MessageSquare,
 } from 'lucide-react';
 import styles from './dashboard-layout.module.css';
@@ -163,7 +163,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { name: 'الرئيسية', icon: LayoutDashboard, path: '/md-dash' },
     { name: 'إدارة الأعداد', icon: FileText, path: '/md-dash/issues' },
     { name: 'إدارة المقالات', icon: FileText, path: '/md-dash/articles' },
-    { name: 'إدارة شجرة المواضيع', icon: ListTree, path: '/md-dash/topics' },
+    { name: 'إدارة المؤلفين', icon: UserRoundPen, path: '/md-dash/authors' },
     { name: 'إدارة التعليقات', icon: MessageSquare, path: '/md-dash/comments' },
     { name: 'إدارة الملفات', icon: FolderOpen, path: '/md-dash/files' },
     { name: 'إدارة المشرفين', icon: Users, path: '/md-dash/admins' },

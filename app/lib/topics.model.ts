@@ -1,12 +1,12 @@
 import type { ArticleDTO, IssueDTO } from './issues.model';
 
-export const TOPIC_CATEGORIES = ['country', 'author', 'sect', 'subject'] as const;
+// The tree's «الكاتب» branch is built from the authors list, not entered here.
+export const TOPIC_CATEGORIES = ['country', 'sect', 'subject'] as const;
 
 export type TopicCategory = (typeof TOPIC_CATEGORIES)[number];
 
 export const TOPIC_CATEGORY_LABELS: Record<TopicCategory, string> = {
   country: 'الدول',
-  author: 'الكاتب',
   sect: 'الفرقة',
   subject: 'الموضوع',
 };

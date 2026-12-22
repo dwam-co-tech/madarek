@@ -38,7 +38,7 @@ describe('topics service', () => {
     );
   });
 
-  it.each(['country', 'author', 'sect', 'subject'] as const)('accepts the supported %s category', async (category) => {
+  it.each(['country', 'sect', 'subject'] as const)('accepts the supported %s category', async (category) => {
     fetchMock.mockResolvedValue(response({ topic: { id: 1 } }, 201));
     await createTopic({ name: 'اسم', slug: `topic-${category}`, category, article_ids: [] });
     expect(JSON.parse(fetchMock.mock.calls[0][1].body as string).category).toBe(category);

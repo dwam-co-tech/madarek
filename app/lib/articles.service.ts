@@ -169,6 +169,8 @@ export async function updateArticle(id: number | string, payload: UpdateArticleP
       if (typeof payload.open_title === 'string') form.append('open_title', payload.open_title);
       if (typeof payload.keywords === 'string') form.append('keywords', payload.keywords);
       if (typeof payload.author_name === 'string') form.append('author_name', payload.author_name);
+      if (payload.authors) form.append('authors', JSON.stringify(payload.authors));
+      if (payload.topics) form.append('topics', JSON.stringify(payload.topics));
       if (typeof payload.gregorian_date === 'string') form.append('gregorian_date', payload.gregorian_date);
       if (typeof payload.hijri_date === 'string') form.append('hijri_date', payload.hijri_date);
       if (typeof payload.issue_id === 'number') {
@@ -274,6 +276,8 @@ export async function createArticle(
       if (payload.open_title) form.append('open_title', payload.open_title);
       if (payload.keywords) form.append('keywords', payload.keywords);
       if (payload.author_name) form.append('author_name', payload.author_name);
+      if (payload.authors) form.append('authors', JSON.stringify(payload.authors));
+      if (payload.topics) form.append('topics', JSON.stringify(payload.topics));
       if (payload.gregorian_date) form.append('gregorian_date', payload.gregorian_date);
       if (payload.hijri_date) form.append('hijri_date', payload.hijri_date);
       if (Array.isArray(payload.references)) {

@@ -1,0 +1,45 @@
+.wrap { position: relative; min-width: 0; }
+.box {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-height: 46px; padding: .4rem .5rem;
+  border: 1px solid #dcd3c9; border-radius: 11px; background: #fff; cursor: text;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.box:hover { border-color: #c9b9a7; }
+.box:focus-within { border-color: #7a5730; box-shadow: 0 0 0 3px rgba(122, 87, 48, .12); }
+.boxInvalid { border-color: #cb625d; background: #fffafa; }
+.box input {
+  flex: 1 1 130px; min-width: 0; height: 32px; padding: 0 .4rem; border: 0; outline: 0;
+  background: transparent; color: #2d2117; font: 700 .9rem/1.2 inherit; font-family: inherit;
+}
+.box input::placeholder { color: #a3978b; font-weight: 500; }
+
+.chip, .chipNew {
+  display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; min-height: 32px;
+  padding: .2rem .25rem .2rem .3rem; padding-inline-start: .7rem; border-radius: 9px;
+  border: 1px solid #e2d4c2; background: #f5ecdf; color: #4d351e; font-size: .84rem; font-weight: 800; line-height: 1.4;
+}
+.chipNew { border-color: #bfdfc8; background: #edf8f0; color: #275c38; }
+.chip small, .chipNew small, .list small { margin-inline-start: .4rem; font-size: .74rem; font-weight: 600; opacity: .75; }
+.chipNew em { padding: .05rem .35rem; border-radius: 5px; background: #fff; font-size: .66rem; font-style: normal; }
+.chip button, .chipNew button {
+  display: grid; place-items: center; width: 24px; height: 24px; flex: 0 0 24px; border: 0; border-radius: 7px;
+  background: transparent; color: inherit; cursor: pointer; opacity: .7;
+}
+.chip button:hover, .chipNew button:hover, .chip button:focus-visible, .chipNew button:focus-visible { background: rgba(0, 0, 0, .08); opacity: 1; }
+
+.list {
+  position: absolute; inset-inline: 0; top: calc(100% + 6px); z-index: 40; max-height: 248px; margin: 0; padding: .35rem;
+  overflow-y: auto; overscroll-behavior: contain; list-style: none; border: 1px solid #dccfbf; border-radius: 12px;
+  background: #fff; box-shadow: 0 16px 34px rgba(64, 43, 22, .17);
+}
+.option, .create, .note {
+  display: flex; align-items: center; gap: .5rem; min-height: 40px; padding: .45rem .65rem; border-radius: 8px;
+  color: #2d2117; font-size: .87rem; font-weight: 700; cursor: pointer;
+}
+.option > span, .create > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.option i { color: #8d7e70; font-size: .73rem; font-style: normal; font-weight: 600; white-space: nowrap; }
+.option b { color: #8a5a12; font-size: .73rem; white-space: nowrap; }
+.create { color: #275c38; }
+.active { background: #f5ecdf; }
+.create.active { background: #edf8f0; }
+.note { color: #77695d; cursor: default; }

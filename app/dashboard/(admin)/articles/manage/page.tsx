@@ -6,11 +6,17 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowRight, BookOpen, Check, CheckCircle2, CircleAlert, Clock3, FileCheck2,
-  FileText, ImagePlus, Info, Link2, LoaderCircle, Plus, Save, Trash2,
-  UploadCloud, UserRound, X,
+  FileText, Globe, ImagePlus, Info, Link2, ListTree, LoaderCircle, Plus, Save, Sparkles,
+  Tag, Trash2, UploadCloud, UserRound, Users, X,
 } from 'lucide-react';
 import styles from './manage.module.css';
 import RichTextEditor from '@/components/RichTextEditor/RichTextEditor';
+import SuggestInput, { type SuggestItem } from '@/components/SuggestInput/SuggestInput';
+import { arabicKey, mentionedOptions, splitAuthor } from '@/app/lib/arabic-text';
+import { getAuthUser } from '@/app/lib/auth.service';
+import { getArticleOptions } from '@/app/lib/authors.service';
+import type { ArticleOptions } from '@/app/lib/authors.model';
+import type { TopicCategory } from '@/app/lib/topics.model';
 import {
   ArticleRequestError, checkArticleSlugAvailability, createArticle,
   getAdminArticleById, updateArticle,
@@ -21,19 +27,38 @@ import type { ArticleDTO, IssueSection } from '@/app/lib/issues.model';
 
 type EditableFields = {
   title: string; open_title: string; slug: string; keywords: string;
-  author_name: string; gregorian_date: string; hijri_date: string;
+  gregorian_date: string; hijri_date: string;
   references: string; status: string; className: string; content: string;
   issue_section_id: string;
 };
+type TopicItems = Record<TopicCategory, SuggestItem[]>;
 type RefItem = { title: string; url: string; originIndex?: number };
 type SlugState = 'idle' | 'checking' | 'available' | 'unavailable' | 'error';
 type Notice = { type: 'success' | 'error'; message: string } | null;
 
 const EMPTY_FORM: EditableFields = {
-  title: '', open_title: '', slug: '', keywords: '', author_name: '',
+  title: '', open_title: '', slug: '', keywords: '',
   gregorian_date: '', hijri_date: '', references: '', status: 'published',
   className: '', content: '', issue_section_id: '',
 };
+const NO_TOPICS: TopicItems = { country: [], sect: [], subject: [] };
+const TOPIC_BRANCHES: { category: TopicCategory; label: string; noun: string; example: string; icon: typeof Globe }[] = [
+  { category: 'country', label: 'الدول', noun: 'دولة', example: 'مثال: مصر', icon: Globe },
+  { category: 'sect', label: 'الفرقة', noun: 'فرقة', example: 'مثال: التيجانية', icon: Users },
+  { category: 'subject', label: 'الموضوع', noun: 'موضوع', example: 'مثال: التصوف', icon: Tag },
+];
+
+function articleAuthors(article: ArticleDTO): SuggestItem[] {
+  if (article.authors?.length) return article.authors.map(({ id, name, country }) => ({ id, name, detail: country }));
+  return article.author_name?.trim() ? [splitAuthor(article.author_name)] : [];
+}
+
+function articleTopics(article: ArticleDTO): TopicItems {
+  const ofBranch = (category: TopicCategory) => (article.topics ?? [])
+    .filter((topic) => topic.category === category).map(({ id, name }) => ({ id, name }));
+  return { country: ofBranch('country'), sect: ofBranch('sect'), subject: ofBranch('subject') };
+}
+
 function formatDateTime(value?: string | null): string {
   if (!value) return 'لم يُحدد بعد';
   const date = new Date(value);
@@ -88,12 +113,42 @@ function ManageArticlePageInner() {
   const [editingReferenceIndex, setEditingReferenceIndex] = React.useState<number | null>(null);
   const [slugState, setSlugState] = React.useState<SlugState>('idle');
   const [slugMessage, setSlugMessage] = React.useState('');
+  const [authors, setAuthors] = React.useState<SuggestItem[]>([]);
+  const [topics, setTopics] = React.useState<TopicItems>(NO_TOPICS);
+  const [options, setOptions] = React.useState<ArticleOptions>({ authors: [], topics: [] });
+  const [optionsFailed, setOptionsFailed] = React.useState(false);
+  const pendingRef = React.useRef<Record<string, string>>({});
   const slugRequestRef = React.useRef<AbortController | null>(null);
 
   const effectiveIssueId = article?.issue_id ?? (issueId ? Number(issueId) : null);
   const finalBackIssueId = article ? String(article.issue_id) : (issueId ?? '');
   const backHref = finalBackIssueId
     ? `/md-dash/articles?id=${encodeURIComponent(finalBackIssueId)}` : '/md-dash/articles';
+
+  const loadOptions = React.useCallback(() => {
+    getArticleOptions().then((loaded) => { setOptions(loaded); setOptionsFailed(false); })
+      .catch(() => setOptionsFailed(true));
+  }, []);
+  React.useEffect(loadOptions, [loadOptions]);
+
+  const authorOptions = React.useMemo<SuggestItem[]>(() => options.authors.map(
+    ({ id, name, country, articles_count }) => ({ id, name, detail: country, count: articles_count }),
+  ), [options.authors]);
+  const topicOptions = React.useMemo(() => {
+    const ofBranch = (category: TopicCategory) => options.topics.filter((topic) => topic.category === category)
+      .map(({ id, name, articles_count }) => ({ id, name, count: articles_count }));
+    return { country: ofBranch('country'), sect: ofBranch('sect'), subject: ofBranch('subject') };
+  }, [options.topics]);
+
+  // Known tree values mentioned in this article, offered for one-click adding.
+  const scannedText = React.useDeferredValue(`${form.title} ${form.keywords} ${form.content}`);
+  const mentioned = React.useMemo(() => {
+    const text = scannedText.replace(/<[^>]*>|&nbsp;/g, ' ');
+    return TOPIC_BRANCHES.flatMap(({ category }) => mentionedOptions(topicOptions[category], text)
+      .map((item) => ({ category, item })));
+  }, [scannedText, topicOptions]);
+  const quickTopics = mentioned.filter(({ category, item }) => !topics[category]
+    .some((chosen) => arabicKey(chosen.name) === arabicKey(item.name))).slice(0, 8);
 
   React.useEffect(() => {
     if (!effectiveIssueId) return;
@@ -109,7 +164,7 @@ function ManageArticlePageInner() {
   React.useEffect(() => {
     if (!articleId) {
       setForm({ ...EMPTY_FORM, issue_section_id: issueSectionIdParam ?? '' });
-      setArticle(null); setLoadFailed(false); setReferencesItems([]); setRemovedIndices([]);
+      setAuthors([]); setTopics(NO_TOPICS); setArticle(null); setLoadFailed(false); setReferencesItems([]); setRemovedIndices([]);
       setIsInitialLoading(false); setIsDirty(false);
       return;
     }
@@ -118,11 +173,11 @@ function ManageArticlePageInner() {
     getAdminArticleById(articleId).then((response: ArticleDetailResponse) => {
       if (!alive) return;
       const current = response.article;
-      setArticle(current);
+      setArticle(current); setAuthors(articleAuthors(current)); setTopics(articleTopics(current));
       setForm({
         title: current.title ?? '', open_title: current.open_title ?? current.title ?? '',
         slug: current.slug ?? '', keywords: current.keywords ?? '',
-        author_name: current.author_name ?? '', gregorian_date: current.gregorian_date ?? '',
+        gregorian_date: current.gregorian_date ?? '',
         hijri_date: current.hijri_date ?? '', references: current.references_tmp ?? '',
         status: current.status ?? 'published', className: current.className ?? '',
         content: current.content ?? '',
@@ -181,6 +236,18 @@ function ManageArticlePageInner() {
     setIsDirty(true);
   };
 
+  const changeAuthors = (items: SuggestItem[]) => { setAuthors(items); setIsDirty(true); };
+  const changeTopics = (category: TopicCategory, items: SuggestItem[]) => {
+    setTopics((previous) => ({ ...previous, [category]: items })); setIsDirty(true);
+  };
+  const trackPending = (field: string) => (text: string) => {
+    pendingRef.current[field] = text;
+    setFieldErrors((previous) => {
+      if (!previous[field]) return previous;
+      const next = { ...previous }; delete next[field]; return next;
+    });
+  };
+
   const pickImage: React.ChangeEventHandler<HTMLInputElement> = (event) => {
     const file = event.target.files?.[0] ?? null;
     setImageError(''); if (!file) return;
@@ -225,6 +292,9 @@ function ManageArticlePageInner() {
     if (!form.slug.trim()) errors.slug = 'الرابط الفرعي مطلوب.';
     if (slugState === 'unavailable') errors.slug = 'الرابط الفرعي مكرر وغير مقبول.';
     if (!effectiveIssueId) errors.issue_id = 'لم يتم تحديد العدد الذي سيضاف إليه المقال.';
+    for (const [field, text] of Object.entries(pendingRef.current)) {
+      if (text) errors[field] = `كتبت «${text}» ولم تعتمده: اختر من القائمة أو اضغط «إضافة».`;
+    }
     if (refTitleInput.trim() || refLinkInput.trim()) errors.references = 'لديك بيانات مرجع لم تضغط على زر إضافتها بعد.';
     setFieldErrors(errors);
     if (Object.keys(errors).length) {
@@ -249,7 +319,9 @@ function ManageArticlePageInner() {
       const sectionId = form.issue_section_id ? Number(form.issue_section_id) : null;
       const payload = {
         title: form.title.trim(), slug: form.slug.trim(), open_title: form.title.trim(),
-        keywords: form.keywords.trim(), author_name: form.author_name.trim(),
+        keywords: form.keywords.trim(),
+        authors: authors.map(({ id, name, detail }) => ({ id, name, country: detail ?? null })),
+        topics: TOPIC_BRANCHES.flatMap(({ category }) => topics[category].map(({ id, name }) => ({ id, category, name }))),
         gregorian_date: form.gregorian_date.trim(), hijri_date: form.hijri_date.trim(),
         references, references_tmp: form.references, references_remove_indexes: removedIndices,
         status: form.status || 'published', className: form.className, content: form.content,
@@ -258,7 +330,8 @@ function ManageArticlePageInner() {
       };
       if (articleId) {
         const response = await updateArticle(articleId, payload);
-        setArticle(response.article);
+        setArticle(response.article); setAuthors(articleAuthors(response.article)); setTopics(articleTopics(response.article));
+        loadOptions();
         setReferencesItems((response.article.references ?? []).map((ref, index) => ({ title: ref.title || '', url: ref.url || '', originIndex: index })));
         setRemovedIndices([]); setFeaturedImageFile(null); setPdfFile(null); setIsDirty(false);
         setNotice({ type: 'success', message: 'تم حفظ تعديلات المقال بنجاح.' });
@@ -317,12 +390,35 @@ function ManageArticlePageInner() {
           </section>
 
           <section className={styles.card}>
-            <div className={styles.cardHeader}><span className={styles.cardIcon}><UserRound size={20} /></span><div><h2>الكاتب والتواريخ</h2><p>بيانات توثيق المقال كما ستظهر للقراء.</p></div></div>
-            <div className={styles.threeColumns}>
-              <div className={styles.field}><label htmlFor="author-name">اسم الكاتب</label><input id="author-name" className={styles.input} value={form.author_name} onChange={(e) => onChange('author_name', e.target.value)} placeholder="الاسم الكامل" maxLength={255} /></div>
+            <div className={styles.cardHeader}><span className={styles.cardIcon}><UserRound size={20} /></span><div><h2>المؤلفون والتواريخ</h2><p>بيانات توثيق المقال كما ستظهر للقراء.</p></div></div>
+            <div className={styles.field}>
+              <label htmlFor="article-authors">المؤلفون</label>
+              <SuggestInput id="article-authors" noun="مؤلف" person parse={splitAuthor} items={authors} options={authorOptions}
+                onChange={changeAuthors} onPendingChange={trackPending('authors')} invalid={Boolean(fieldErrors.authors)}
+                placeholder="اكتب أول حروف الاسم أو اختر من القائمة" />
+              <span className={fieldErrors.authors ? styles.fieldError : styles.helper}>{fieldErrors.authors || 'يمكنك اختيار أكثر من مؤلف. الاسم الجديد يُسجَّل تلقائيًا عند الحفظ، ويمكن كتابته مع البلد: «الاسم - البلد».'}</span>
+            </div>
+            <div className={styles.twoColumns}>
               <div className={styles.field}><label htmlFor="gregorian-date">التاريخ الميلادي</label><input id="gregorian-date" className={styles.input} value={form.gregorian_date} onChange={(e) => onChange('gregorian_date', e.target.value)} placeholder="20 ديسمبر 2025" /></div>
               <div className={styles.field}><label htmlFor="hijri-date">التاريخ الهجري</label><input id="hijri-date" className={styles.input} value={form.hijri_date} onChange={(e) => onChange('hijri_date', e.target.value)} placeholder="29 جمادى الآخرة 1447 هـ" /></div>
             </div>
+          </section>
+
+          <section className={styles.card}>
+            <div className={styles.cardHeader}><span className={styles.cardIcon}><ListTree size={20} /></span><div><h2>شجرة المواضيع</h2><p>اكتب أول الحروف واختر من القيم المستخدمة سابقًا، أو أضف قيمة جديدة. فرع «الكاتب» يُملأ تلقائيًا من المؤلفين.</p></div>{getAuthUser()?.role === 'admin' && <Link href="/md-dash/topics" target="_blank" className={styles.manageTopics}>تعديل القيم المسجلة</Link>}</div>
+            {quickTopics.length > 0 && <div className={styles.quickTopics}><span><Sparkles size={15} /> وردت في المقال:</span>{quickTopics.map(({ category, item }) => <button key={`${category}-${item.id}`} type="button" onClick={() => changeTopics(category, [...topics[category], item])}><Plus size={14} /> {item.name}</button>)}</div>}
+            <div className={styles.topicBranches}>
+              {TOPIC_BRANCHES.map(({ category, label, noun, example, icon: Icon }) => (
+                <div className={styles.field} key={category}>
+                  <label htmlFor={`topic-${category}`}><Icon size={16} /> {label}</label>
+                  <SuggestInput id={`topic-${category}`} noun={noun} items={topics[category]} options={topicOptions[category]}
+                    onChange={(items) => changeTopics(category, items)} onPendingChange={trackPending(`topic_${category}`)}
+                    invalid={Boolean(fieldErrors[`topic_${category}`])} placeholder={example} />
+                  {fieldErrors[`topic_${category}`] && <span className={styles.fieldError}>{fieldErrors[`topic_${category}`]}</span>}
+                </div>
+              ))}
+            </div>
+            {optionsFailed && <p className={styles.optionsFailed}><CircleAlert size={15} /> تعذر تحميل الاقتراحات، ويمكنك الكتابة والحفظ كالمعتاد. <button type="button" onClick={loadOptions}>إعادة المحاولة</button></p>}
           </section>
 
           <section className={styles.card}>
