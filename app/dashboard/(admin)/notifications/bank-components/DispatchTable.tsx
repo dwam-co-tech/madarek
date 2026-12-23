@@ -11,6 +11,7 @@ function scheduleSource(dispatch: NotificationDispatch) {
   if (dispatch.notification_schedule_id) return 'جدول قديم للإشعار';
   if (dispatch.type === 'manual') return 'إرسال يدوي';
   if (dispatch.type === 'retry') return 'إعادة محاولة';
+  if (dispatch.type === 'automatic') return 'تلقائي عند النشر';
   return 'غير محدد';
 }
 

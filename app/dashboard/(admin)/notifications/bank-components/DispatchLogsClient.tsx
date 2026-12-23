@@ -85,6 +85,7 @@ export default function DispatchLogsClient({ notificationId, title }: { notifica
           <option value="scheduled">مجدول</option>
           <option value="manual">يدوي</option>
           <option value="retry">إعادة محاولة</option>
+          <option value="automatic">تلقائي</option>
         </select>
         <input className={styles.input} value={filters.provider} onChange={(e) => setFilter('provider', e.target.value)} placeholder="provider" />
         <input className={styles.input} type="date" value={filters.scheduled_from} onChange={(e) => setFilter('scheduled_from', e.target.value)} />

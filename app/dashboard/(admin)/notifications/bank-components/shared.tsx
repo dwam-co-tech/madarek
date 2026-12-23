@@ -29,6 +29,7 @@ export const TYPE_LABELS: Record<string, string> = {
   scheduled: 'مجدول',
   manual: 'يدوي',
   retry: 'إعادة محاولة',
+  automatic: 'تلقائي',
 };
 
 export const WEEKDAYS = [

@@ -34,7 +34,9 @@ export default function DispatchDetailsPage() {
         ? 'إرسال يدوي'
         : dispatch?.type === 'retry'
           ? 'إعادة محاولة'
-          : 'غير محدد';
+          : dispatch?.type === 'automatic'
+            ? 'تلقائي عند النشر'
+            : 'غير محدد';
 
   const runRetry = async () => {
     setBusy(true);
