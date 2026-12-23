@@ -1,0 +1,47 @@
+/* Move button */
+.moveBtn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.45rem 0.7rem; border: 1px solid #d9c7ae; border-radius: 8px; background: #fffaf2; color: #5a3f1d; font-family: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background 0.2s ease, border-color 0.2s ease; }
+.moveBtn:hover:not(:disabled), .moveBtn[aria-expanded='true'] { border-color: #8a6534; background: #f3e6d2; }
+.moveBtn:disabled { opacity: 0.55; cursor: default; }
+.moveBtn:focus-visible { outline: 2px solid #8a6534; outline-offset: 2px; }
+.spin { animation: spin 0.8s linear infinite; }
+
+/* Section menu */
+.menu { position: fixed; z-index: 1050; width: min(310px, calc(100vw - 16px)); padding: 0.7rem; border: 1px solid #e6d9c6; border-radius: 14px; background: #fffdf9; box-shadow: 0 18px 45px rgba(58, 36, 17, 0.22); color: #2d2117; outline: none; animation: open 0.16s ease-out; }
+.menuTitle { margin: 0 0.25rem 0.5rem; color: #7a6650; font-size: 0.8rem; font-weight: 800; }
+.search { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.7rem; border: 1px solid #dccfbd; border-radius: 10px; background: #fff; color: #8b7761; }
+.search:focus-within { border-color: #8a6534; box-shadow: 0 0 0 3px rgba(138, 101, 52, 0.14); }
+.search input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: transparent; color: #2d2117; font-family: inherit; font-size: 16px; font-weight: 600; }
+.search input::placeholder { font-size: 0.85rem; font-weight: 500; }
+.list { max-height: 228px; margin: 0.5rem 0 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; scrollbar-width: thin; scrollbar-color: #cdb799 transparent; }
+.option { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 42px; padding: 0.45rem 0.7rem; border-radius: 9px; font-size: 0.92rem; font-weight: 700; line-height: 1.5; cursor: pointer; }
+.option small { display: inline-flex; align-items: center; gap: 0.2rem; flex: none; color: #8b7761; font-size: 0.72rem; font-weight: 700; }
+.active { background: #f3e6d2; }
+.current { color: #9b8a76; cursor: default; }
+.empty { margin: 0; padding: 1rem 0.5rem; color: #7a6650; font-size: 0.86rem; text-align: center; }
+
+/* The travelling copy, and the row it lands on */
+.ghost { position: fixed; top: 0; left: 0; z-index: 1040; display: flex; align-items: center; gap: 0.7rem; padding: 0 1.1rem; border: 1px solid #c9a673; border-radius: 12px; background: #fff8ec; box-shadow: 0 20px 45px rgba(58, 36, 17, 0.28); color: #4d351e; font-weight: 800; pointer-events: none; will-change: transform; overflow: hidden; }
+.ghost svg { flex: none; }
+.ghost span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flying { opacity: 0; }
+.landed { animation: landed 2.2s ease-out; }
+
+/* Result message */
+.notice { position: fixed; bottom: 24px; left: 50%; z-index: 1100; display: flex; align-items: center; gap: 0.7rem; width: max-content; max-width: calc(100vw - 24px); padding: 0.7rem 0.9rem; border-radius: 13px; background: #2d2117; box-shadow: 0 14px 36px rgba(58, 36, 17, 0.32); color: #fff; font-size: 0.92rem; font-weight: 700; line-height: 1.6; transform: translateX(-50%); animation: rise 0.22s ease-out; }
+.notice svg { flex: none; }
+.failed { background: #8c2f2f; }
+.notice button { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 34px; padding: 0 0.7rem; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.15); color: #ffe3b3; font-family: inherit; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.notice button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.25); }
+.notice button:disabled { opacity: 0.6; }
+.notice button:focus-visible { outline: 2px solid #ffe3b3; outline-offset: 2px; }
+.notice .close { padding: 0 0.45rem; background: transparent; color: #fff; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes open { from { opacity: 0; transform: translateY(-5px) scale(0.98); } }
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } }
+@keyframes landed { 0%, 35% { background-color: #ffe2ae; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu, .notice { animation: none; }
+  .spin { animation-duration: 2s; }
+}

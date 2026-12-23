@@ -111,6 +111,7 @@
   cursor: pointer;
   transition: all 0.2s ease;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .actionBtn:hover {
@@ -315,6 +316,23 @@
   .issueMeta {
     flex-wrap: wrap;
     gap: 0.6rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    grid-template-columns: 1fr;
+    grid-template-areas: "title" "meta" "actions";
+  }
+  .cardActions {
+    flex-wrap: wrap;
+    justify-self: stretch;
+  }
+  .cardActions > :is(a, button) {
+    flex: 1 1 auto;
+    padding-inline: 0.45rem;
+    font-size: 0.85rem;
+    text-align: center;
   }
 }
 
