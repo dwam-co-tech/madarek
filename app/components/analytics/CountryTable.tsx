@@ -25,7 +25,7 @@ export default function CountryTable({ data }: CountryTableProps) {
                 <thead>
                     <tr className={styles.tableHeader}>
                         <th>الدولة</th>
-                        <th>الزيارات</th>
+                        <th>الزوار</th>
                         <th>النسبة</th>
                     </tr>
                 </thead>

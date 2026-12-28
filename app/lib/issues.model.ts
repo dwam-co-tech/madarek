@@ -70,6 +70,7 @@ export type ArticleDTO = {
   author_name?: string | null;
   authors?: import('./authors.model').Author[];
   topics?: import('./authors.model').ArticleTopic[];
+  dossiers?: { id: number; title: string }[];
   featured_image?: string | null;
   pdf_file?: string | null;
   gregorian_date?: string | null;

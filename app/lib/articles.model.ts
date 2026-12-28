@@ -41,6 +41,7 @@ export type UpdateArticlePayload = {
   author_name?: string;
   authors?: ArticleAuthorInput[];
   topics?: ArticleTopicInput[];
+  dossiers?: { id?: number; name: string }[];
   gregorian_date?: string;
   hijri_date?: string;
   references?: ReferenceItem[];
@@ -68,6 +69,7 @@ export type CreateArticlePayload = {
   author_name?: string;
   authors?: ArticleAuthorInput[];
   topics?: ArticleTopicInput[];
+  dossiers?: { id?: number; name: string }[];
   gregorian_date?: string;
   hijri_date?: string;
   references?: ReferenceItem[];

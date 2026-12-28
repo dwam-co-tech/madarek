@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowRight, BookOpen, Check, CheckCircle2, CircleAlert, Clock3, FileCheck2,
   FileText, Globe, ImagePlus, Info, Link2, ListTree, LoaderCircle, Plus, Save, Sparkles,
-  Tag, Trash2, UploadCloud, UserRound, Users, X,
+  Tag, Trash2, UploadCloud, UserRound, Users, X, FolderOpen,
 } from 'lucide-react';
 import styles from './manage.module.css';
 import RichTextEditor from '@/components/RichTextEditor/RichTextEditor';
@@ -57,6 +57,10 @@ function articleTopics(article: ArticleDTO): TopicItems {
   const ofBranch = (category: TopicCategory) => (article.topics ?? [])
     .filter((topic) => topic.category === category).map(({ id, name }) => ({ id, name }));
   return { country: ofBranch('country'), sect: ofBranch('sect'), subject: ofBranch('subject') };
+}
+
+function articleDossiers(article: ArticleDTO): SuggestItem[] {
+  return (article.dossiers ?? []).map(({ id, title }) => ({ id, name: title }));
 }
 
 function formatDateTime(value?: string | null): string {
@@ -115,7 +119,8 @@ function ManageArticlePageInner() {
   const [slugMessage, setSlugMessage] = React.useState('');
   const [authors, setAuthors] = React.useState<SuggestItem[]>([]);
   const [topics, setTopics] = React.useState<TopicItems>(NO_TOPICS);
-  const [options, setOptions] = React.useState<ArticleOptions>({ authors: [], topics: [] });
+  const [dossiers, setDossiers] = React.useState<SuggestItem[]>([]);
+  const [options, setOptions] = React.useState<ArticleOptions>({ authors: [], topics: [], dossiers: [] });
   const [optionsFailed, setOptionsFailed] = React.useState(false);
   const pendingRef = React.useRef<Record<string, string>>({});
   const slugRequestRef = React.useRef<AbortController | null>(null);
@@ -139,6 +144,10 @@ function ManageArticlePageInner() {
       .map(({ id, name, articles_count }) => ({ id, name, count: articles_count }));
     return { country: ofBranch('country'), sect: ofBranch('sect'), subject: ofBranch('subject') };
   }, [options.topics]);
+
+  const dossierOptions = React.useMemo<SuggestItem[]>(() => (options.dossiers ?? []).map(
+    ({ id, name, articles_count }) => ({ id, name, count: articles_count }),
+  ), [options.dossiers]);
 
   // Known tree values mentioned in this article, offered for one-click adding.
   const scannedText = React.useDeferredValue(`${form.title} ${form.keywords} ${form.content}`);
@@ -164,7 +173,7 @@ function ManageArticlePageInner() {
   React.useEffect(() => {
     if (!articleId) {
       setForm({ ...EMPTY_FORM, issue_section_id: issueSectionIdParam ?? '' });
-      setAuthors([]); setTopics(NO_TOPICS); setArticle(null); setLoadFailed(false); setReferencesItems([]); setRemovedIndices([]);
+      setAuthors([]); setTopics(NO_TOPICS); setDossiers([]); setArticle(null); setLoadFailed(false); setReferencesItems([]); setRemovedIndices([]);
       setIsInitialLoading(false); setIsDirty(false);
       return;
     }
@@ -173,7 +182,7 @@ function ManageArticlePageInner() {
     getAdminArticleById(articleId).then((response: ArticleDetailResponse) => {
       if (!alive) return;
       const current = response.article;
-      setArticle(current); setAuthors(articleAuthors(current)); setTopics(articleTopics(current));
+      setArticle(current); setAuthors(articleAuthors(current)); setTopics(articleTopics(current)); setDossiers(articleDossiers(current));
       setForm({
         title: current.title ?? '', open_title: current.open_title ?? current.title ?? '',
         slug: current.slug ?? '', keywords: current.keywords ?? '',
@@ -327,6 +336,7 @@ function ManageArticlePageInner() {
         keywords: form.keywords.trim(),
         authors: authors.map(({ id, name, detail }) => ({ id, name, country: detail ?? null })),
         topics: TOPIC_BRANCHES.flatMap(({ category }) => topics[category].map(({ id, name }) => ({ id, category, name }))),
+        dossiers: dossiers.map(({ id, name }) => ({ id, name })),
         gregorian_date: form.gregorian_date.trim(), hijri_date: form.hijri_date.trim(),
         references, references_tmp: form.references, references_remove_indexes: removedIndices,
         status: form.status || 'published', className: form.className, content: form.content,
@@ -335,7 +345,7 @@ function ManageArticlePageInner() {
       };
       if (articleId) {
         const response = await updateArticle(articleId, payload);
-        setArticle(response.article); setAuthors(articleAuthors(response.article)); setTopics(articleTopics(response.article));
+        setArticle(response.article); setAuthors(articleAuthors(response.article)); setTopics(articleTopics(response.article)); setDossiers(articleDossiers(response.article));
         loadOptions();
         setReferencesItems((response.article.references ?? []).map((ref, index) => ({ title: ref.title || '', url: ref.url || '', originIndex: index })));
         setRemovedIndices([]); setFeaturedImageFile(null); setPdfFile(null); setIsDirty(false);
@@ -406,6 +416,17 @@ function ManageArticlePageInner() {
             <div className={styles.twoColumns}>
               <div className={styles.field}><label htmlFor="gregorian-date">التاريخ الميلادي</label><input id="gregorian-date" className={styles.input} value={form.gregorian_date} onChange={(e) => onChange('gregorian_date', e.target.value)} placeholder="20 ديسمبر 2025" /></div>
               <div className={styles.field}><label htmlFor="hijri-date">التاريخ الهجري</label><input id="hijri-date" className={styles.input} value={form.hijri_date} onChange={(e) => onChange('hijri_date', e.target.value)} placeholder="29 جمادى الآخرة 1447 هـ" /></div>
+            </div>
+          </section>
+
+          <section className={styles.card}>
+            <div className={styles.cardHeader}><span className={styles.cardIcon}><FolderOpen size={20} /></span><div><h2>ملف العدد</h2><p>ضع المقال ضمن ملف، ليظهر مع بقية مقالاته في صفحة «ملفات العدد» بالموقع.</p></div>{getAuthUser()?.role === 'admin' && <Link href="/md-dash/dossiers" target="_blank" className={styles.manageTopics}>إدارة ملفات الأعداد</Link>}</div>
+            <div className={styles.field}>
+              <label htmlFor="article-dossiers">ملف العدد</label>
+              <SuggestInput id="article-dossiers" noun="ملف" items={dossiers} options={dossierOptions}
+                onChange={(items) => { setDossiers(items); setIsDirty(true); }} onPendingChange={trackPending('dossiers')}
+                invalid={Boolean(fieldErrors.dossiers)} placeholder="اكتب اسم الملف أو اختر من القائمة" />
+              <span className={fieldErrors.dossiers ? styles.fieldError : styles.helper}>{fieldErrors.dossiers || 'اختياري. إن لم يكن الملف موجودًا اكتب اسمه واضغط «إضافة»، فيُنشأ عند الحفظ.'}</span>
             </div>
           </section>
 

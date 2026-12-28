@@ -65,7 +65,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         router.replace('/md-dash/login');
         return;
       }
-      if (user.role === 'author' && !allowedAuthorPaths.has(pathname) && !/^\/md-dash\/issues\/\d+\/dossiers$/.test(pathname)) {
+      if (user.role === 'author' && !allowedAuthorPaths.has(pathname)) {
         router.replace('/md-dash/issues');
         return;
       }
@@ -165,7 +165,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { name: 'إدارة الأعداد', icon: FileText, path: '/md-dash/issues' },
     { name: 'إدارة المؤلفين', icon: UserRoundPen, path: '/md-dash/authors' },
     { name: 'إدارة التعليقات', icon: MessageSquare, path: '/md-dash/comments' },
-    { name: 'إدارة الملفات', icon: FolderOpen, path: '/md-dash/special-files' },
+    { name: 'ملفات الأعداد', icon: FolderOpen, path: '/md-dash/dossiers' },
     { name: 'مكتبة الوسائط', icon: Images, path: '/md-dash/files' },
     { name: 'إدارة المشرفين', icon: Users, path: '/md-dash/admins' },
     { name: 'إدارة النشرة البريدية', icon: Mail, path: '/md-dash/newsletter' },

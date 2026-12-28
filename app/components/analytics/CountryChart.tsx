@@ -85,7 +85,7 @@ export default function CountryChart({ data }: CountryChartProps) {
                                 >
                                     <p style={{ margin: 0, fontWeight: 'bold' }}>{data.name}</p>
                                     <p style={{ margin: '5px 0 0 0' }}>
-                                        الزيارات: {data.value.toLocaleString('ar-EG')}
+                                        الزوار: {data.value.toLocaleString('ar-EG')}
                                     </p>
                                     <p style={{ margin: '5px 0 0 0' }}>
                                         النسبة: {data.percentage.toFixed(1)}%

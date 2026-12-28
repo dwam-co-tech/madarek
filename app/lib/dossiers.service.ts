@@ -1,7 +1,6 @@
 import { buildApiUrl } from './api';
 import { getAuthToken } from './auth.service';
-import type { ArticleDTO } from './issues.model';
-import type { CreateDossierPayload, DeleteDossierResponse, Dossier, DossierDetailResponse, DossierResponse, UpdateDossierPayload } from './dossiers.model';
+import type { DeleteDossierResponse, Dossier, DossierResponse, SaveDossierPayload } from './dossiers.model';
 
 export class DossierRequestError extends Error {
   constructor(message: string, public readonly status: number, public readonly errors: Record<string, string[]> = {}) {
@@ -12,10 +11,10 @@ export class DossierRequestError extends Error {
 
 const validationMessages: Record<string, string> = {
   title: 'يرجى إدخال عنوان صالح للملف.',
-  slug: 'الرابط غير صالح أو مستخدم في هذا العدد. استخدم أحرفاً إنجليزية صغيرة وأرقاماً وشرطات فقط.',
+  slug: 'الرابط غير صالح أو مستخدم في ملف آخر. استخدم أحرفاً وأرقاماً وشرطات فقط.',
   intro: 'يرجى مراجعة مقدمة الملف.',
   status: 'الحالة غير صالحة.',
-  article_ids: 'تحقق من المقالات المحددة: يجب أن تنتمي إلى هذا العدد وألا تتكرر.',
+  article_ids: 'تحقق من المقالات المحددة: يجب أن تكون موجودة وغير محذوفة وألا تتكرر.',
   cover_image: 'صورة الغلاف غير صالحة. اختر صورة JPEG أو PNG أو WebP بالحجم المسموح.',
 };
 
@@ -29,7 +28,7 @@ function errorFor(status: number, data: unknown): DossierRequestError {
     safeErrors[field] = [validationMessages[label] ?? 'يرجى مراجعة البيانات المدخلة.'];
   }
   const message = status === 401 ? 'انتهت جلسة الدخول. يرجى تسجيل الدخول مجدداً.'
-    : status === 403 ? 'ليس لديك صلاحية لإدارة ملفات هذا العدد.'
+    : status === 403 ? 'ليس لديك صلاحية لإدارة ملفات الأعداد.'
     : status === 404 ? 'العنصر المطلوب غير موجود.'
     : status === 422 ? (fields.length ? safeErrors[fields[0]][0] : 'يرجى مراجعة البيانات المدخلة.')
     : 'تعذر إتمام الطلب حالياً. حاول مرة أخرى.';
@@ -53,34 +52,34 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
-function formData(payload: CreateDossierPayload | UpdateDossierPayload): FormData {
-  const form = new FormData();
-  form.append('title', payload.title);
-  form.append('slug', payload.slug);
-  form.append('intro', payload.intro);
-  form.append('status', payload.status);
-  payload.article_ids.forEach((id, index) => form.append(`article_ids[${index}]`, String(id)));
-  if (payload.cover_image instanceof File) form.append('cover_image', payload.cover_image);
-  if (payload.cover_image === null) form.append('cover_image', '');
-  return form;
-}
-
-export const getDossiers = (issueId: number) => request<Dossier[]>(`/api/admin/issues/${issueId}/dossiers`);
-export const getDossier = (id: number) => request<DossierDetailResponse>(`/api/admin/dossiers/${id}`);
-export const getAdminIssueArticles = (issueId: number) => request<ArticleDTO[]>(`/api/admin/issues/${issueId}/articles`);
-export const createDossier = (issueId: number, payload: CreateDossierPayload) => request<DossierResponse>(`/api/admin/issues/${issueId}/dossiers`, { method: 'POST', body: formData(payload) });
-export const updateDossier = async (id: number, payload: UpdateDossierPayload) => {
-  if (!(payload.cover_image instanceof File)) {
-    return request<DossierResponse>(`/api/admin/dossiers/${id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+// Multipart is only needed to send a cover file; PHP reads it from POST alone,
+// so an update spoofs PUT. JSON keeps empty lists and a removed cover intact.
+function save<T>(path: string, method: 'POST' | 'PUT', payload: SaveDossierPayload) {
+  const { cover_image: cover, ...fields } = payload;
+  if (!(cover instanceof File)) {
+    return request<T>(path, {
+      method, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cover === null ? { ...fields, cover_image: null } : fields),
     });
   }
-  const form = formData(payload);
-  // PHP does not populate multipart PUT request files/fields; Laravel honors method spoofing.
-  form.append('_method', 'PUT');
-  const result = await request<DossierResponse>(`/api/admin/dossiers/${id}`, { method: 'POST', body: form });
-  // Multipart cannot encode an empty PHP array. Explicitly clear associations with JSON PUT.
-  if (!payload.article_ids.length) {
+  const form = new FormData();
+  form.append('title', fields.title);
+  form.append('slug', fields.slug);
+  form.append('intro', fields.intro);
+  form.append('status', fields.status);
+  fields.article_ids.forEach((id, index) => form.append(`article_ids[${index}]`, String(id)));
+  form.append('cover_image', cover);
+  if (method === 'PUT') form.append('_method', 'PUT');
+  return request<T>(path, { method: 'POST', body: form });
+}
+
+export const getDossiers = () => request<Dossier[]>('/api/admin/dossiers');
+export const getDossier = (id: number) => request<DossierResponse>(`/api/admin/dossiers/${id}`);
+export const createDossier = (payload: SaveDossierPayload) => save<DossierResponse>('/api/admin/dossiers', 'POST', payload);
+export const updateDossier = async (id: number, payload: SaveDossierPayload) => {
+  const result = await save<DossierResponse>(`/api/admin/dossiers/${id}`, 'PUT', payload);
+  // Multipart cannot encode an empty array; clear the articles with a JSON PUT.
+  if (payload.cover_image instanceof File && !payload.article_ids.length) {
     return request<DossierResponse>(`/api/admin/dossiers/${id}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ article_ids: [] }),
     });

@@ -1,4 +1,4 @@
-import { createDossier, deleteDossier, DossierRequestError, getAdminIssueArticles, getDossier, getDossiers, updateDossier } from './dossiers.service';
+import { createDossier, deleteDossier, DossierRequestError, getDossier, getDossiers, updateDossier } from './dossiers.service';
 
 jest.mock('./auth.service', () => ({ getAuthToken: () => 'test-token' }));
 
@@ -9,24 +9,20 @@ const payload = { title: 'Test', slug: 'test', intro: '', status: 'draft' as con
 
 beforeEach(() => mockFetch.mockReset());
 
-it('uses the issue-scoped admin endpoints and ordered numeric article IDs', async () => {
+it('uses the global admin endpoints and sends JSON without a cover file', async () => {
   mockFetch.mockResolvedValue(ok({ dossier: {} }));
-  await getDossiers(4);
-  await getAdminIssueArticles(4);
+  await getDossiers();
   await getDossier(9);
-  await createDossier(4, payload);
-  expect(mockFetch.mock.calls.map(([url]) => url)).toEqual(expect.arrayContaining([
-    expect.stringContaining('/api/admin/issues/4/dossiers'),
-    expect.stringContaining('/api/admin/issues/4/articles'),
+  await createDossier(payload);
+  expect(mockFetch.mock.calls.map(([url]) => url)).toEqual([
+    expect.stringMatching(/\/api\/admin\/dossiers$/),
     expect.stringContaining('/api/admin/dossiers/9'),
-  ]));
-  const init = mockFetch.mock.calls[3][1] as RequestInit;
+    expect.stringMatching(/\/api\/admin\/dossiers$/),
+  ]);
+  const init = mockFetch.mock.calls[2][1] as RequestInit;
   expect(init.method).toBe('POST');
   expect(init.headers).toMatchObject({ Authorization: 'Bearer test-token' });
-  expect([...((init.body as FormData).entries())]).toEqual([
-    ['title', 'Test'], ['slug', 'test'], ['intro', ''], ['status', 'draft'],
-    ['article_ids[0]', '8'], ['article_ids[1]', '3'],
-  ]);
+  expect(JSON.parse(init.body as string)).toEqual(payload);
 });
 
 it('sends JSON PUT to clear articles and remove an existing cover', async () => {
@@ -54,8 +50,8 @@ it('replaces cover through Laravel multipart method spoofing and preserves order
 
 it('surfaces safe validation messages without exposing server internals', async () => {
   mockFetch.mockResolvedValue({ ok: false, status: 422, json: async () => ({ message: 'Exception stack trace', errors: { slug: ['SQL exception'] } }) });
-  await expect(createDossier(4, payload)).rejects.toMatchObject({ status: 422, errors: { slug: [expect.stringContaining('الرابط')] } });
-  try { await createDossier(4, payload); } catch (error) {
+  await expect(createDossier(payload)).rejects.toMatchObject({ status: 422, errors: { slug: [expect.stringContaining('الرابط')] } });
+  try { await createDossier(payload); } catch (error) {
     expect(error).toBeInstanceOf(DossierRequestError);
     expect((error as Error).message).not.toContain('SQL');
   }
@@ -63,5 +59,5 @@ it('surfaces safe validation messages without exposing server internals', async 
 
 it('reports network failures in Arabic', async () => {
   mockFetch.mockRejectedValue(new TypeError('failed to fetch'));
-  await expect(getDossiers(4)).rejects.toMatchObject({ status: 0, message: expect.stringContaining('الاتصال') });
+  await expect(getDossiers()).rejects.toMatchObject({ status: 0, message: expect.stringContaining('الاتصال') });
 });

@@ -46,7 +46,7 @@ export default function CountryAnalyticsSection() {
     return (
         <section className={styles.analyticsSection}>
             <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>إحصائيات الدول</h2>
+                <h2 className={styles.sectionTitle}>الزوار حسب الدولة</h2>
                 <button
                     onClick={handleRefresh}
                     className={styles.refreshButton}

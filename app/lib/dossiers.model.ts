@@ -1,6 +1,5 @@
 export type Dossier = {
   id: number;
-  issue_id: number;
   title: string;
   slug: string;
   intro: string | null;
@@ -11,19 +10,15 @@ export type Dossier = {
   updated_at: string;
 };
 
-export type CreateDossierPayload = {
+export type SaveDossierPayload = {
   title: string;
+  /** Left empty, the server builds it from the title. */
   slug: string;
   intro: string;
   status: Dossier['status'];
   article_ids: number[];
-  cover_image?: File;
-};
-
-export type UpdateDossierPayload = Omit<CreateDossierPayload, 'cover_image'> & {
   cover_image?: File | null;
 };
 
-export type DossierResponse = { message: string; dossier: Dossier };
-export type DossierDetailResponse = { dossier: Dossier };
+export type DossierResponse = { dossier: Dossier };
 export type DeleteDossierResponse = { message: string };

@@ -41,7 +41,7 @@ export default function DailyVisitsTable({ data }: DailyVisitsTableProps) {
                 <thead>
                     <tr className={styles.tableHeader}>
                         <th>التاريخ</th>
-                        <th>الزيارات</th>
+                        <th>الزوار</th>
                         <th>التغيير</th>
                     </tr>
                 </thead>

@@ -16,4 +16,5 @@ export type ArticleTopic = { id: number; category: TopicCategory; name: string }
 export type ArticleOptions = {
   authors: Author[];
   topics: (ArticleTopic & { articles_count: number })[];
+  dossiers: { id: number; name: string; articles_count: number }[];
 };

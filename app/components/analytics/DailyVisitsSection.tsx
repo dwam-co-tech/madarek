@@ -48,7 +48,7 @@ export default function DailyVisitsSection() {
     return (
         <section className={styles.analyticsSection}>
             <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>إحصائيات الزيارات اليومية</h2>
+                <h2 className={styles.sectionTitle}>الزوار يوميًا</h2>
             </div>
 
             <DateRangeFilter onFilterChange={handleFilterChange} loading={loading} />

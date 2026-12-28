@@ -67,7 +67,7 @@ export default function DailyVisitsChart({ data }: DailyVisitsChartProps) {
                                         {data.formattedDate}
                                     </p>
                                     <p style={{ margin: '5px 0 0 0' }}>
-                                        الزيارات: {data.visits.toLocaleString('ar-EG')}
+                                        الزوار: {data.visits.toLocaleString('ar-EG')}
                                     </p>
                                 </div>
                             );
