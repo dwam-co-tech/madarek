@@ -33,9 +33,3 @@ export type TopicResponse = { topic: Topic };
 export type DeleteTopicResponse = { message: string };
 
 export type TopicArticle = ArticleDTO & { issue?: IssueDTO | null };
-
-export type AdminArticlesResponse = {
-  current_page: number;
-  data: TopicArticle[];
-  last_page: number;
-};

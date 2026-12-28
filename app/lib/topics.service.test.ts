@@ -58,17 +58,14 @@ describe('topics service', () => {
     expect(fetchMock.mock.calls[1][1]).toEqual(expect.objectContaining({ method: 'DELETE' }));
   });
 
-  it('loads every admin Article page and preserves API order', async () => {
-    fetchMock
-      .mockResolvedValueOnce(response({ current_page: 1, last_page: 2, data: [{ id: 3, title: 'أ' }] }))
-      .mockResolvedValueOnce(response({ current_page: 2, last_page: 2, data: [{ id: 9, title: 'ب' }] }));
+  it('loads every article title in one request and preserves API order', async () => {
+    fetchMock.mockResolvedValueOnce(response([{ id: 3, title: 'أ' }, { id: 9, title: 'ب' }]));
 
     const articles = await getAllAdminArticles();
 
     expect(articles.map((article) => article.id)).toEqual([3, 9]);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      'http://madarek-backend.test/api/admin/articles?page=1',
-      'http://madarek-backend.test/api/admin/articles?page=2',
+      'http://madarek-backend.test/api/admin/article-titles',
     ]);
   });
 

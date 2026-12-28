@@ -28,8 +28,8 @@ export default function DashboardHome() {
   }, [load]);
 
   const cards = [
-    { title: 'زوار اليوم', icon: Users, value: stats?.visitors_today, hint: 'كل جهاز يُحسب مرة واحدة' },
-    { title: 'زوار آخر 30 يومًا', icon: CalendarDays, value: stats?.visitors_30_days, hint: 'أجهزة مختلفة' },
+    { title: 'زوار اليوم', icon: Users, value: stats?.visitors_today, hint: 'كل عنوان اتصال يُحسب مرة واحدة' },
+    { title: 'زوار آخر 30 يومًا', icon: CalendarDays, value: stats?.visitors_30_days, hint: 'عناوين اتصال مختلفة' },
     { title: 'قراءات المقالات', icon: Eye, value: stats?.total_views, hint: 'مرات فتح المقالات المنشورة' },
     { title: 'الأعداد المنشورة', icon: BookOpen, value: stats?.issues_count, hint: stats ? `وغير المنشورة: ${number(stats.issues_unpublished_count)}` : '' },
     { title: 'المقالات المنشورة', icon: FileText, value: stats?.articles_count, hint: stats ? `وغير المنشورة: ${number(stats.articles_unpublished_count)}` : '' },
@@ -70,12 +70,24 @@ export default function DashboardHome() {
 
       {stats && stats.top_articles.length > 0 && (
         <section className={styles.topArticles}>
-          <h2>المقالات الأكثر قراءة</h2>
+          <header>
+            <h2>المقالات الأكثر قراءة</h2>
+            <Link href="/md-dash/articles">كل المقالات</Link>
+          </header>
           <ol>
-            {stats.top_articles.map((article) => (
+            {stats.top_articles.map((article, index) => (
               <li key={article.id}>
-                <Link href={`/md-dash/articles/manage?id=${article.id}`}>{article.title}</Link>
-                <span>{number(article.views)} قراءة</span>
+                <Link href={`/md-dash/articles/manage?id=${article.id}`}>
+                  <span className={styles.rank}>{index + 1}</span>
+                  <span className={styles.topBody}>
+                    <span className={styles.topTitle}>{article.title}</span>
+                    {/* الطول نسبةً إلى المقال الأول */}
+                    <span className={styles.topBar} aria-hidden="true">
+                      <span style={{ width: `${(article.views / Math.max(stats.top_articles[0].views, 1)) * 100}%` }} />
+                    </span>
+                  </span>
+                  <span className={styles.topViews}><strong>{number(article.views)}</strong> قراءة</span>
+                </Link>
               </li>
             ))}
           </ol>
@@ -91,7 +103,7 @@ export default function DashboardHome() {
 
       {stats && (
         <p className={styles.statsNote}>
-          الزوار أدناه أشخاص فعليون: لا تُحسب طلبات السيرفر ولا لوحة التحكم ولا برامج الزحف. زيارات الموقع تُسجَّل منذ {new Date(stats.web_tracking_since).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })}، وما قبلها يشمل التطبيق والطلبات المباشرة فقط.
+          نقدّر عدد الزوار من عناوين الاتصال المختلفة على الموقع والتطبيق، ونستبعد برامج الفحص والزحف المعروفة. قد يشترك أكثر من قارئ في عنوان واحد. زيارات الموقع تُسجَّل منذ {new Date(stats.web_tracking_since).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })}، وما قبلها أغلبه من التطبيق.
         </p>
       )}
       <CountryAnalyticsSection />

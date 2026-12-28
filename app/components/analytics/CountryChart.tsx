@@ -3,6 +3,7 @@
 import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import type { CountryStatistic } from '@/app/lib/analytics.model';
+import { countryName } from '@/app/lib/country-name';
 
 interface CountryChartProps {
     data: CountryStatistic[];
@@ -35,7 +36,7 @@ export default function CountryChart({ data }: CountryChartProps) {
     const rest = data.slice(10);
 
     const chartData = top10.map(country => ({
-        name: country.country_name,
+        name: countryName(country.country_code, country.country_name),
         value: country.visits,
         percentage: country.percentage,
         country_code: country.country_code,
@@ -59,8 +60,7 @@ export default function CountryChart({ data }: CountryChartProps) {
                     data={chartData}
                     cx="50%"
                     cy="50%"
-                    labelLine={false}
-                    label={(entry) => `${entry.payload?.percentage?.toFixed(1) || '0.0'}%`}
+                    innerRadius={70}
                     outerRadius={120}
                     fill="#8884d8"
                     dataKey="value"
@@ -85,7 +85,7 @@ export default function CountryChart({ data }: CountryChartProps) {
                                 >
                                     <p style={{ margin: 0, fontWeight: 'bold' }}>{data.name}</p>
                                     <p style={{ margin: '5px 0 0 0' }}>
-                                        الزوار: {data.value.toLocaleString('ar-EG')}
+                                        الزوار: {data.value.toLocaleString('en-US')}
                                     </p>
                                     <p style={{ margin: '5px 0 0 0' }}>
                                         النسبة: {data.percentage.toFixed(1)}%
@@ -98,8 +98,8 @@ export default function CountryChart({ data }: CountryChartProps) {
                 />
                 <Legend
                     verticalAlign="bottom"
-                    height={36}
-                    formatter={(value, entry) => (entry as any)?.payload?.name || value}
+                    height={56}
+                    formatter={(value, entry) => <span style={{ marginInline: 6 }}>{(entry as { payload?: { name?: string } }).payload?.name || value}</span>}
                 />
             </PieChart>
         </ResponsiveContainer>

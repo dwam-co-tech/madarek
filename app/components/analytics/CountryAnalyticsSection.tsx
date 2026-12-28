@@ -17,10 +17,16 @@ export default function CountryAnalyticsSection() {
         try {
             setLoading(true);
             setError(null);
-            console.log('Fetching country statistics...');
             const result = await getCountryStatistics();
-            console.log('Country statistics result:', result);
-            setData(result);
+            // The API lists up to 50 countries, but its denominator includes all countries.
+            const remaining = result.total_visits - result.countries.reduce((sum, row) => sum + row.visits, 0);
+            setData(remaining > 0 ? {
+                ...result,
+                countries: [...result.countries, {
+                    country_code: 'OTHER', country_name: 'دول أخرى', visits: remaining,
+                    percentage: 100 * remaining / result.total_visits,
+                }],
+            } : result);
         } catch (err) {
             console.error('Error fetching country statistics:', err);
             setError(err instanceof Error ? err.message : 'حدث خطأ أثناء جلب البيانات');

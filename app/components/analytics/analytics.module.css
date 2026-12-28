@@ -62,7 +62,7 @@
 /* Country analytics */
 .countryGrid {
     display: grid;
-    grid-template-columns: 60% 40%;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: 2rem;
 }
 
@@ -305,7 +305,7 @@
 /* Responsive */
 @media (max-width: 1024px) {
     .countryGrid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 

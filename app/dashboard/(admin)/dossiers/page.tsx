@@ -29,6 +29,7 @@ function issueLabel(article?: TopicArticle): string {
 export default function DossiersPage() {
   const [dossiers, setDossiers] = useState<Dossier[]>([]);
   const [articles, setArticles] = useState<TopicArticle[]>([]);
+  const [articlesState, setArticlesState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -47,9 +48,7 @@ export default function DossiersPage() {
     setLoading(true);
     setLoadError('');
     try {
-      const [list, allArticles] = await Promise.all([getDossiers(), getAllAdminArticles()]);
-      setDossiers(list);
-      setArticles(allArticles);
+      setDossiers(await getDossiers());
     } catch (error) {
       setLoadError(errorMessage(error));
     } finally {
@@ -57,7 +56,17 @@ export default function DossiersPage() {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  const loadArticles = useCallback(async () => {
+    setArticlesState('loading');
+    try {
+      setArticles(await getAllAdminArticles());
+      setArticlesState('ready');
+    } catch {
+      setArticlesState('failed');
+    }
+  }, []);
+
+  useEffect(() => { void load(); void loadArticles(); }, [load, loadArticles]);
   useEffect(() => {
     if (!cover) return;
     const url = URL.createObjectURL(cover);
@@ -215,7 +224,9 @@ export default function DossiersPage() {
             <div className={styles.inputGroup}>
               <span className={styles.label}>مقالات الملف</span>
               <div className={local.searchBox}><Search size={16} /><input aria-label="البحث في المقالات" value={search} placeholder="ابحث بعنوان المقال أو العدد..." onChange={(e) => setSearch(e.target.value)} /></div>
-              <div className={local.articlePicker}>{available.length ? available.map((article) => <button type="button" key={article.id} className={local.articleOption} onClick={() => toggleArticle(article.id)}><span>{article.title}</span><small>{issueLabel(article)}</small></button>) : <span>لا توجد مقالات مطابقة.</span>}</div>
+              <div className={local.articlePicker}>{articlesState === 'loading' ? <span role="status">جارٍ تحميل المقالات...</span>
+                : articlesState === 'failed' ? <span role="alert">تعذر تحميل المقالات. <button type="button" onClick={() => void loadArticles()}>إعادة المحاولة</button></span>
+                : available.length ? available.map((article) => <button type="button" key={article.id} className={local.articleOption} onClick={() => toggleArticle(article.id)}><span>{article.title}</span><small>{issueLabel(article)}</small></button>) : <span>لا توجد مقالات مطابقة.</span>}</div>
               {form.article_ids.length > 0 && <>
                 <span className={styles.label}>المقالات المختارة بترتيب ظهورها</span>
                 <ol className={local.selected}>{form.article_ids.map((id, index) => {

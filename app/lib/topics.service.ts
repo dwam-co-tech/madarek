@@ -1,7 +1,6 @@
 import { buildApiUrl } from './api';
 import { getAuthToken } from './auth.service';
 import type {
-  AdminArticlesResponse,
   CreateTopicPayload,
   DeleteTopicResponse,
   Topic,
@@ -97,12 +96,5 @@ export const deleteTopic = (id: number) => request<DeleteTopicResponse>(`/api/ad
   method: 'DELETE',
 });
 
-export async function getAllAdminArticles(): Promise<TopicArticle[]> {
-  const first = await request<AdminArticlesResponse>('/api/admin/articles?page=1');
-  const articles = [...first.data];
-  for (let page = 2; page <= first.last_page; page += 1) {
-    const next = await request<AdminArticlesResponse>(`/api/admin/articles?page=${page}`);
-    articles.push(...next.data);
-  }
-  return articles;
-}
+/** Names only, in one request: the pickers never need the article bodies. */
+export const getAllAdminArticles = () => request<TopicArticle[]>('/api/admin/article-titles');
